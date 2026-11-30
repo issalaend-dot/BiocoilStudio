@@ -8,6 +8,7 @@ on:
 jobs:
   windows-y-mac:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -16,8 +17,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Convertir icono a PNG real en macOS
+        if: runner.os == 'macOS'
+        run: sips -s format png -z 1024 1024 icon.png --out icon_clean.png && mv -f icon_clean.png icon.png
+      - name: Convertir icono a PNG real en Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $img = [System.Drawing.Image]::FromFile((Resolve-Path "icon.png"))
+          $bmp = New-Object System.Drawing.Bitmap(1024, 1024)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.DrawImage($img, 0, 0, 1024, 1024)
+          $g.Dispose()
+          $img.Dispose()
+          $bmp.Save((Join-Path (Get-Location) "icon_clean.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+          $bmp.Dispose()
+          Move-Item -Force "icon_clean.png" "icon.png"
       - run: npm install
       - run: npx electron-builder
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
       - uses: actions/upload-artifact@v4
         with:
           name: BioCoil-${{ matrix.os }}
