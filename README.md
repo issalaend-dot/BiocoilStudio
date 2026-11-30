@@ -18,11 +18,11 @@
 
 * **Versión Web (sin instalación):** [https://biocoilstudio.web.app](https://biocoilstudio.web.app)
 * **HTML autónomo (descarga directa):** [Descargar `index.html`](https://raw.githubusercontent.com/issalaend-dot/BiocoilStudio/main/index.html) *(clic derecho → Guardar enlace como...)*
-* **Instaladores multiplataforma (Windows, macOS, Android e iPhone):** disponibles en la sección [Releases del repositorio](https://github.com/issalaend-dot/BiocoilStudio/releases/latest):
-  * **Windows (64 bits):** `BioCoil-Windows.zip` — descomprimir y ejecutar `BioCoil Studio.exe`.
-  * **macOS (Apple Silicon / Intel):** `BioCoil-macOS.zip` — descomprimir y arrastrar `BioCoil Studio.app` a *Aplicaciones* (abrir con *clic derecho → Abrir* la primera vez).
-  * **Android:** `app-debug.apk` — instalación directa en dispositivos Android.
-  * **iPhone (iOS):** `BioCoil-iPhone-sin-firmar.ipa` (instalable vía Sideloadly) o acceso directo desde Safari en `https://biocoilstudio.web.app` (*Compartir → Agregar a inicio*).
+* **Instaladores multiplataforma (descarga directa en 1 clic):**
+  * **Windows (64 bits):** [Descargar `BioCoil-Windows.zip`](https://github.com/issalaend-dot/BiocoilStudio/releases/download/v1.2.0/BioCoil-Windows.zip) — descomprimir y ejecutar `BioCoil Studio.exe`.
+  * **macOS (Apple Silicon / Intel):** [Descargar `BioCoil-macOS.zip`](https://github.com/issalaend-dot/BiocoilStudio/releases/download/v1.2.0/BioCoil-macOS.zip) — descomprimir y arrastrar `BioCoil Studio.app` a *Aplicaciones* (abrir con *clic derecho → Abrir* la primera vez).
+  * **Android:** [Descargar `app-debug.apk`](https://github.com/issalaend-dot/BiocoilStudio/releases/download/v1.2.0/app-debug.apk) — instalación directa en dispositivos Android.
+  * **iPhone (iOS):** [Descargar `BioCoil-iPhone-sin-firmar.ipa`](https://github.com/issalaend-dot/BiocoilStudio/releases/download/v1.2.0/BioCoil-iPhone-sin-firmar.ipa) (instalable vía Sideloadly) o acceso directo desde Safari en [https://biocoilstudio.web.app](https://biocoilstudio.web.app) (*Compartir → Agregar a inicio*).
 
 ---
 
