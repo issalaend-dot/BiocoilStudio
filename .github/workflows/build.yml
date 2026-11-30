@@ -19,23 +19,30 @@ jobs:
           node-version: 20
       - name: Convertir icono a PNG real en macOS
         if: runner.os == 'macOS'
-        run: sips -s format png -z 1024 1024 icon.png --out icon_clean.png && mv -f icon_clean.png icon.png
+        run: sips -s format png -z 512 512 icon.png --out icon_clean.png && mv -f icon_clean.png icon.png
       - name: Convertir icono a PNG real en Windows
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Drawing
           $img = [System.Drawing.Image]::FromFile((Resolve-Path "icon.png"))
-          $bmp = New-Object System.Drawing.Bitmap(1024, 1024)
+          $bmp = New-Object System.Drawing.Bitmap(512, 512)
           $g = [System.Drawing.Graphics]::FromImage($bmp)
-          $g.DrawImage($img, 0, 0, 1024, 1024)
+          $g.DrawImage($img, 0, 0, 512, 512)
           $g.Dispose()
           $img.Dispose()
           $bmp.Save((Join-Path (Get-Location) "icon_clean.png"), [System.Drawing.Imaging.ImageFormat]::Png)
           $bmp.Dispose()
           Move-Item -Force "icon_clean.png" "icon.png"
       - run: npm install
-      - run: npx electron-builder
+      - name: Empaquetar para macOS
+        if: runner.os == 'macOS'
+        run: npx electron-builder --mac zip -c.mac.identity=null -c.extraMetadata.author="BioCoil Studio"
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Empaquetar para Windows
+        if: runner.os == 'Windows'
+        run: npx electron-builder --win portable -c.win.signAndEditExecutable=false -c.extraMetadata.author="BioCoil Studio"
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - uses: actions/upload-artifact@v4
@@ -43,7 +50,7 @@ jobs:
           name: BioCoil-${{ matrix.os }}
           path: |
             dist/*.exe
-            dist/*.dmg
+            dist/*.zip
 
   android-apk:
     runs-on: ubuntu-latest
