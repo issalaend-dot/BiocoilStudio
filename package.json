@@ -1,0 +1,30 @@
+{
+  "name": "biocoil-studio",
+  "version": "1.2.0",
+  "description": "BioCoil Studio · Diseño de serpentín de enfriamiento",
+  "main": "main.js",
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.biocoil.studio",
+    "productName": "BioCoil Studio",
+    "files": [
+      "index.html",
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "identity": null
+    }
+  }
+}
