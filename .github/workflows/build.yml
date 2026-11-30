@@ -34,7 +34,9 @@ jobs:
           sips -s format png -z 512 512   icon.png --out icon.iconset/icon_512x512.png
           sips -s format png -z 1024 1024 icon.png --out icon.iconset/icon_512x512@2x.png
           iconutil -c icns icon.iconset -o icon.icns
-          npx @electron/packager . "BioCoil Studio" --platform=darwin --arch=universal --icon=icon.icns --out=dist --overwrite --ignore="^/(dist|assets|www|android|ios|icon\.iconset)"
+          mkdir -p mac-src
+          cp index.html main.js package.json mac-src/
+          npx @electron/packager mac-src "BioCoil Studio" --platform=darwin --arch=universal --icon=icon.icns --out=dist --overwrite
           cd "dist/BioCoil Studio-darwin-universal"
           zip -r ../BioCoil-macOS.zip "BioCoil Studio.app"
       - name: Empaquetar para Windows
@@ -59,7 +61,9 @@ jobs:
           $bw.Write([uint32]$png.Length); $bw.Write([uint32]22)
           $bw.Write($png)
           $bw.Close(); $fs.Close()
-          npx @electron/packager . "BioCoil Studio" --platform=win32 --arch=x64 --icon=icon.ico --out=dist --overwrite --ignore="^/(dist|assets|www|android|ios)"
+          New-Item -ItemType Directory -Force -Path win-src | Out-Null
+          Copy-Item index.html, main.js, package.json win-src\
+          npx @electron/packager win-src "BioCoil Studio" --platform=win32 --arch=x64 --icon=icon.ico --out=dist --overwrite
           Compress-Archive -Path "dist\BioCoil Studio-win32-x64\*" -DestinationPath "dist\BioCoil-Windows.zip"
       - uses: actions/upload-artifact@v4
         with:
