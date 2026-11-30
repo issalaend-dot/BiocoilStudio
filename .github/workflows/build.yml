@@ -38,10 +38,12 @@ jobs:
           java-version: 17
       - run: |
           npm install
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/index.html
+          cp icon.png assets/logo.png
           npx cap init "BioCoil Studio" "com.biocoil.studio" --web-dir www
           npx cap add android
+          npx capacitor-assets generate --iconBackgroundColor '#2f4a35' --android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
@@ -57,10 +59,12 @@ jobs:
           node-version: 20
       - run: |
           npm install
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/index.html
+          cp icon.png assets/logo.png
           npx cap init "BioCoil Studio" "com.biocoil.studio" --web-dir www
           npx cap add ios
+          npx capacitor-assets generate --iconBackgroundColor '#2f4a35' --ios
           xcodebuild -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
