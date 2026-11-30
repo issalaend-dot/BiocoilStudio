@@ -17,40 +17,54 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Convertir icono a PNG real en macOS
+      - name: Instalar Electron y Packager
+        run: npm install electron@33.2.0 @electron/packager@18.3.5
+      - name: Empaquetar para macOS
         if: runner.os == 'macOS'
-        run: sips -s format png -z 512 512 icon.png --out icon_clean.png && mv -f icon_clean.png icon.png
-      - name: Convertir icono a PNG real en Windows
+        run: |
+          mkdir -p icon.iconset
+          sips -s format png -z 16 16     icon.png --out icon.iconset/icon_16x16.png
+          sips -s format png -z 32 32     icon.png --out icon.iconset/icon_16x16@2x.png
+          sips -s format png -z 32 32     icon.png --out icon.iconset/icon_32x32.png
+          sips -s format png -z 64 64     icon.png --out icon.iconset/icon_32x32@2x.png
+          sips -s format png -z 128 128   icon.png --out icon.iconset/icon_128x128.png
+          sips -s format png -z 256 256   icon.png --out icon.iconset/icon_128x128@2x.png
+          sips -s format png -z 256 256   icon.png --out icon.iconset/icon_256x256.png
+          sips -s format png -z 512 512   icon.png --out icon.iconset/icon_256x256@2x.png
+          sips -s format png -z 512 512   icon.png --out icon.iconset/icon_512x512.png
+          sips -s format png -z 1024 1024 icon.png --out icon.iconset/icon_512x512@2x.png
+          iconutil -c icns icon.iconset -o icon.icns
+          npx @electron/packager . "BioCoil Studio" --platform=darwin --arch=universal --icon=icon.icns --out=dist --overwrite --ignore="^/(dist|assets|www|android|ios|icon\.iconset)"
+          cd "dist/BioCoil Studio-darwin-universal"
+          zip -r ../BioCoil-macOS.zip "BioCoil Studio.app"
+      - name: Empaquetar para Windows
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Drawing
           $img = [System.Drawing.Image]::FromFile((Resolve-Path "icon.png"))
-          $bmp = New-Object System.Drawing.Bitmap(512, 512)
+          $bmp = New-Object System.Drawing.Bitmap(256, 256)
           $g = [System.Drawing.Graphics]::FromImage($bmp)
-          $g.DrawImage($img, 0, 0, 512, 512)
-          $g.Dispose()
-          $img.Dispose()
-          $bmp.Save((Join-Path (Get-Location) "icon_clean.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+          $g.DrawImage($img, 0, 0, 256, 256)
+          $g.Dispose(); $img.Dispose()
+          $ms = New-Object System.IO.MemoryStream
+          $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
           $bmp.Dispose()
-          Move-Item -Force "icon_clean.png" "icon.png"
-      - run: npm install
-      - name: Empaquetar para macOS
-        if: runner.os == 'macOS'
-        run: npx electron-builder --mac zip -c.mac.identity=null -c.extraMetadata.author="BioCoil Studio"
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-      - name: Empaquetar para Windows
-        if: runner.os == 'Windows'
-        run: npx electron-builder --win portable -c.win.signAndEditExecutable=false -c.extraMetadata.author="BioCoil Studio"
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
+          $png = $ms.ToArray()
+          $fs = [System.IO.File]::OpenWrite((Join-Path (Get-Location) "icon.ico"))
+          $bw = New-Object System.IO.BinaryWriter($fs)
+          $bw.Write([uint16]0); $bw.Write([uint16]1); $bw.Write([uint16]1)
+          $bw.Write([byte]0); $bw.Write([byte]0); $bw.Write([byte]0); $bw.Write([byte]0)
+          $bw.Write([uint16]1); $bw.Write([uint16]32)
+          $bw.Write([uint32]$png.Length); $bw.Write([uint32]22)
+          $bw.Write($png)
+          $bw.Close(); $fs.Close()
+          npx @electron/packager . "BioCoil Studio" --platform=win32 --arch=x64 --icon=icon.ico --out=dist --overwrite --ignore="^/(dist|assets|www|android|ios)"
+          Compress-Archive -Path "dist\BioCoil Studio-win32-x64\*" -DestinationPath "dist\BioCoil-Windows.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: BioCoil-${{ matrix.os }}
-          path: |
-            dist/*.exe
-            dist/*.zip
+          path: dist/*.zip
 
   android-apk:
     runs-on: ubuntu-latest
